@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}New QA Submission{% endblock %}
+{% block content %}
+<h1>New QA Submission</h1>
+
+<div class="card">
+  <form method="post">
+    <label for="url">Client homepage URL</label>
+    <input type="text" id="url" name="url" list="known-sites" placeholder="https://example-client.com" required>
+    <datalist id="known-sites">
+      {% for site in sites %}
+      <option value="{{ site.base_url }}">{{ site.name }}</option>
+      {% endfor %}
+    </datalist>
+    <p class="hint">
+      If this site was crawled recently, we'll reuse that knowledge base. Otherwise we'll crawl
+      it now (this can take a minute).
+    </p>
+
+    <label class="checkbox-label">
+      <input type="checkbox" name="force_recrawl">
+      Force a fresh crawl even if we have recent data
+    </label>
+
+    <label for="content_text">Content to QA</label>
+    <textarea id="content_text" name="content_text" rows="14" placeholder="Paste the new content here..." required></textarea>
+
+    <button type="submit" class="btn btn-primary">Run QA</button>
+  </form>
+</div>
+{% endblock %}

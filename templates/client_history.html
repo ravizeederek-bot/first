@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ site.name }} history{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ site.name }}</h1>
+  <a href="{{ url_for('main.new_submission') }}" class="btn btn-primary">+ New QA Submission</a>
+</div>
+
+<p class="muted">
+  {{ site.base_url }} · Last crawled: {{ site.last_crawled_at.strftime('%Y-%m-%d %H:%M') if site.last_crawled_at else 'Never' }}
+  · {{ site.pages|length }} pages in knowledge base
+</p>
+
+<h2>Submission history</h2>
+{% if site.submissions %}
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr><th>Submitted by</th><th>When</th><th>Status</th><th>Issues found</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in site.submissions %}
+      <tr>
+        <td>{{ s.user.email }}</td>
+        <td>{{ s.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td><span class="status status-{{ s.status }}">{{ s.status }}</span></td>
+        <td>{{ s.issues|length }}</td>
+        <td><a href="{{ url_for('main.view_submission', submission_id=s.id) }}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">No submissions yet for this client.</p>
+{% endif %}
+
+<h2>Crawled pages (knowledge base)</h2>
+{% if site.pages %}
+<div class="card">
+  <ul class="page-list">
+    {% for page in site.pages %}
+    <li><a href="{{ page.url }}" target="_blank" rel="noopener">{{ page.title or page.url }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% else %}
+<p class="muted">No pages crawled yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <a href="{{ url_for('main.new_submission') }}" class="btn btn-primary">+ New QA Submission</a>
+</div>
+
+<h2>Client sites</h2>
+{% if sites %}
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr><th>Client</th><th>URL</th><th>Last crawled</th><th>QA submissions</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for site in sites %}
+      <tr>
+        <td>{{ site.name }}</td>
+        <td><a href="{{ site.base_url }}" target="_blank" rel="noopener">{{ site.base_url }}</a></td>
+        <td>{{ site.last_crawled_at.strftime('%Y-%m-%d %H:%M') if site.last_crawled_at else 'Never' }}</td>
+        <td>{{ site.submissions|length }}</td>
+        <td><a href="{{ url_for('main.client_history', site_id=site.id) }}">View history</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">No client sites yet. Start a new QA submission to add one.</p>
+{% endif %}
+
+<h2>Recent submissions</h2>
+{% if recent_submissions %}
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr><th>Client</th><th>Submitted by</th><th>When</th><th>Status</th><th>Issues found</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in recent_submissions %}
+      <tr>
+        <td>{{ s.client_site.name }}</td>
+        <td>{{ s.user.email }}</td>
+        <td>{{ s.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td><span class="status status-{{ s.status }}">{{ s.status }}</span></td>
+        <td>{{ s.issues|length }}</td>
+        <td><a href="{{ url_for('main.view_submission', submission_id=s.id) }}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">No submissions yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}QA Result{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>QA Result — {{ submission.client_site.name }}</h1>
+  <a href="{{ url_for('main.client_history', site_id=submission.client_site_id) }}">View client history</a>
+</div>
+
+<p class="muted">
+  Submitted by {{ submission.user.email }} on {{ submission.created_at.strftime('%Y-%m-%d %H:%M') }} ·
+  Status: <span class="status status-{{ submission.status }}">{{ submission.status }}</span>
+</p>
+
+{% if submission.status == 'error' %}
+<div class="flash flash-error">Analysis failed: {{ submission.error_message }}</div>
+{% elif submission.issues|length == 0 %}
+<div class="card">
+  <p><strong>No issues found.</strong> This content looks clean on typos, duplication, keyword density, and phrasing.</p>
+</div>
+{% else %}
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr><th>Issue Type</th><th>Problematic Text</th><th>Suggested Fix</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      {% for issue in submission.issues %}
+      <tr>
+        <td><span class="badge badge-{{ issue.issue_type }}">{{ ISSUE_TYPE_LABELS.get(issue.issue_type, issue.issue_type) }}</span></td>
+        <td class="excerpt">{{ issue.excerpt }}</td>
+        <td class="excerpt">{{ issue.suggestion }}</td>
+        <td>{{ issue.explanation }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<h2>Submitted content</h2>
+<div class="card">
+  <pre class="submitted-content">{{ submission.content_text }}</pre>
+</div>
+{% endblock %}
